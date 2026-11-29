@@ -1,40 +1,28 @@
-title = "Custom PII rules"
+title = "Generic privacy and secret-detection rules"
 
 [extend]
 useDefault = true
 
 [[rules]]
-id = "personal-name-vautrain"
-description = "Detects real name Vautrain"
-regex = '''(?i)vautrain'''
-tags = ["pii", "name"]
+id = "french-phone-number"
+description = "Detects French-format phone numbers"
+regex = '''(?i)\b(?:\+33|0)[1-9](?:[\s.-]?\d{2}){4}\b'''
+tags = ["pii", "phone"]
 
 [[rules]]
-id = "personal-name-damien"
-description = "Detects real first name Damien"
-regex = '''(?i)\bdamien\b'''
-tags = ["pii", "name"]
+id = "private-ip-address"
+description = "Detects private IPv4 addresses"
+regex = '''\b(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})\b'''
+tags = ["pii", "infrastructure"]
 
 [[rules]]
-id = "address-agen-colonels"
-description = "Detects real address fragments"
-regex = '''(?i)(colonels\s+lacu[eé]e|6\s+rue\s+des|agen\s+47000|47000\s+agen)'''
+id = "street-address-pattern"
+description = "Detects likely street-address patterns"
+regex = '''(?i)\b\d{1,4}\s+(?:rue|avenue|av\.|boulevard|bd\.|chemin|impasse|allée|route)\s+[A-ZÀ-Ÿ][A-ZÀ-Ÿa-zà-ÿ' -]{2,}\b'''
 tags = ["pii", "address"]
 
-[[rules]]
-id = "operator-sfr"
-description = "Detects real telecom operator"
-regex = '''(?i)\bsfr\b'''
-tags = ["pii", "operator"]
-
 [allowlist]
-description = "Allow fictional examples"
+description = "Allow the scanner configuration file itself"
 paths = [
   '''\.gitleaks\.toml''',
-  '''\.github/.*''',
-]
-regexes = [
-  '''fictif''',
-  '''exemple''',
-  '''imaginaire''',
 ]
