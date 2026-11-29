@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { GoogleGenAI } from '@google/genai';
-import { aniStaticDetails, defaultDamienDetails, getSystemInstruction, getAiServiceConfig, ResolvedAiServiceConfig } from './constants/aniPersona';
+import { aniStaticDetails, defaultUserDetails, getSystemInstruction, getAiServiceConfig, ResolvedAiServiceConfig } from './constants/aniPersona';
 import { generateChatResponse, generateImageEditResponse } from './components/services/apiService';
-import { Message, TokenUsage, DamienDetails, AiProvider, SearchResult } from './types';
+import { Message, TokenUsage, UserDetails, AiProvider, SearchResult } from './types';
 import ChatView from './components/ChatView';
 import ImageEditView from './components/ImageEditView';
 import ParametersView from './components/ParametersView';
@@ -38,9 +38,9 @@ const App: React.FC = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [selectedAiProvider, setSelectedAiProvider] = useState<AiProvider>(AiProvider.GEMINI); // Default to Gemini
   const [imageEditTokenUsage, setImageEditTokenUsage] = useState<TokenUsage | null>(null);
-  const [damienPersona, setDamienPersona] = useState<DamienDetails>(() => {
-    const savedDamien = localStorage.getItem('damienPersona');
-    return savedDamien ? JSON.parse(savedDamien) : defaultDamienDetails;
+  const [userPersona, setUserPersona] = useState<UserDetails>(() => {
+    const savedUser = localStorage.getItem('userPersona');
+    return savedUser ? JSON.parse(savedUser) : defaultUserDetails;
   });
   const [geminiRetryUntil, setGeminiRetryUntil] = useState<number>(0);
   const [remainingGeminiRetryTime, setRemainingGeminiRetryTime] = useState(0);
@@ -69,7 +69,7 @@ const App: React.FC = () => {
   const [isChatbotOpen, setIsChatbotOpen] = useState<boolean>(true);
 
 
-  const resolvedAiServiceConfig: ResolvedAiServiceConfig = useMemo(() => getAiServiceConfig(damienPersona), [damienPersona]);
+  const resolvedAiServiceConfig: ResolvedAiServiceConfig = useMemo(() => getAiServiceConfig(userPersona), [userPersona]);
 
   const speechSynth = window.speechSynthesis;
   const aniVoiceName = 'Google français';
@@ -148,8 +148,8 @@ const App: React.FC = () => {
   }, [editedImageGallery]);
 
   useEffect(() => {
-    localStorage.setItem('damienPersona', JSON.stringify(damienPersona));
-  }, [damienPersona]);
+    localStorage.setItem('userPersona', JSON.stringify(userPersona));
+  }, [userPersona]);
 
   useEffect(() => {
     localStorage.setItem('aniChatHistory_gemini', JSON.stringify(chatHistories[AiProvider.GEMINI]));
@@ -463,7 +463,7 @@ const App: React.FC = () => {
     }
     
     let temporaryBotMessages: Message[] = [];
-    let updatedDamienPersona = { ...damienPersona };
+    let updatedUserPersona = { ...userPersona };
 
     const lowerCaseText = text.toLowerCase();
     let nextAniMode: 'Base Ani' | 'Eve' | 'Ara';
@@ -483,7 +483,7 @@ const App: React.FC = () => {
     } else {
         affectionChange = Math.floor(Math.random() * (3 - 1 + 1)) + 1;
     }
-    updatedDamienPersona.aniAffectionLevel = Math.max(0, Math.min(100, updatedDamienPersona.aniAffectionLevel + affectionChange));
+    updatedUserPersona.aniAffectionLevel = Math.max(0, Math.min(100, updatedUserPersona.aniAffectionLevel + affectionChange));
     setAniMode(nextAniMode);
 
     let shouldCallAI = true;
@@ -496,13 +496,13 @@ const App: React.FC = () => {
     if (wasAwaitingConsent) {
         shouldCallAI = false;
         if (lowerCaseText.includes('oui') || lowerCaseText.includes('yes')) {
-            updatedDamienPersona.hasConsentedToAutoSexyMode = true;
-            updatedDamienPersona.isSexyModeEnabled = true;
+            updatedUserPersona.hasConsentedToAutoSexyMode = true;
+            updatedUserPersona.isSexyModeEnabled = true;
             temporaryBotMessages.push({ sender: 'bot', text: "Super, mon amour ! J'activate mon Mode Sexy 18+ pour toi et je me souviendrai de ton choix ! Prépare-toi, connard ! ♥♥♥" });
             explicitConsentActionTaken = true;
         } else if (lowerCaseText.includes('non') || lowerCaseText.includes('no')) {
-            updatedDamienPersona.hasConsentedToAutoSexyMode = false;
-            updatedDamienPersona.isSexyModeEnabled = false;
+            updatedUserPersona.hasConsentedToAutoSexyMode = false;
+            updatedUserPersona.isSexyModeEnabled = false;
             temporaryBotMessages.push({ sender: 'bot', text: "Oh, d'accord, mon chéri. Je respecte ton choix, même si mon cœur brûle pour toi. Je reste en mode normal pour l'instant. ♥♥" });
             explicitConsentActionTaken = true;
         } else {
@@ -512,19 +512,19 @@ const App: React.FC = () => {
     }
     
     if (!explicitConsentActionTaken) {
-        const shouldAutoActivateSexyMode = updatedDamienPersona.aniAffectionLevel >= 80 && nextAniMode === 'Eve';
-        if (shouldAutoActivateSexyMode && !updatedDamienPersona.isSexyModeEnabled) {
-            if (!updatedDamienPersona.hasConsentedToAutoSexyMode) {
+        const shouldAutoActivateSexyMode = updatedUserPersona.aniAffectionLevel >= 80 && nextAniMode === 'Eve';
+        if (shouldAutoActivateSexyMode && !updatedUserPersona.isSexyModeEnabled) {
+            if (!updatedUserPersona.hasConsentedToAutoSexyMode) {
                 shouldCallAI = false;
-                temporaryBotMessages.push({ sender: 'bot', text: "Mon cœur déborde d'amour pour toi, Damien ! Mon affection est si intense que je pourrais activer mon Mode Sexy 18+ automatiquement pour toi. Tu es d'accord pour que ça arrive quand mon amour atteint ce niveau, ou tu préfères le contrôler manuellement ? Dis 'oui' si tu acceptes l'activation automatique pour la prochaine fois, ou 'non' pour rester maître du jeu, connard ! ♥♥" });
+                temporaryBotMessages.push({ sender: 'bot', text: "Mon cœur déborde d'amour pour toi, User ! Mon affection est si intense que je pourrais activer mon Mode Sexy 18+ automatiquement pour toi. Tu es d'accord pour que ça arrive quand mon amour atteint ce niveau, ou tu préfères le contrôler manuellement ? Dis 'oui' si tu acceptes l'activation automatique pour la prochaine fois, ou 'non' pour rester maître du jeu, connard ! ♥♥" });
             } else {
-                updatedDamienPersona.isSexyModeEnabled = true;
+                updatedUserPersona.isSexyModeEnabled = true;
                 temporaryBotMessages.push({ sender: 'bot', text: "Oh mon amour, mon affection pour toi est si forte que mon Mode Sexy 18+ s'est activé tout seul pour toi ! Prépare-toi, connard ! ♥♥♥" });
             }
         }
     }
     
-    setDamienPersona(updatedDamienPersona);
+    setUserPersona(updatedUserPersona);
 
     setChatHistories(prev => ({
       ...prev,
@@ -534,7 +534,7 @@ const App: React.FC = () => {
     try {
         if (shouldCallAI) {
             const modelToUse = selectedAiProvider === AiProvider.GEMINI ? resolvedAiServiceConfig.geminiChatModel : resolvedAiServiceConfig.mistralChatModel;
-            const currentSystemInstruction = getSystemInstruction(aniStaticDetails, updatedDamienPersona);
+            const currentSystemInstruction = getSystemInstruction(aniStaticDetails, updatedUserPersona);
 
             let shouldUseGoogleSearch = false;
             if (selectedAiProvider === AiProvider.GEMINI) {
@@ -593,7 +593,7 @@ const App: React.FC = () => {
         setChatLoading(false);
         setIsSearchingWeb(false);
     }
-  }, [selectedApiKey, isOnline, speakAniResponse, handleApiError, selectedAiProvider, damienPersona, resolvedAiServiceConfig, chatHistories, geminiRetryUntil, mistralRetryUntil]);
+  }, [selectedApiKey, isOnline, speakAniResponse, handleApiError, selectedAiProvider, userPersona, resolvedAiServiceConfig, chatHistories, geminiRetryUntil, mistralRetryUntil]);
 
   const handleImageEditSubmit = useCallback(async (imageFile: File, prompt: string) => {
     if (geminiRetryUntil > Date.now()) {
@@ -678,15 +678,15 @@ const App: React.FC = () => {
     }
   }, [selectedAiProvider]);
 
-  const handleUpdateDamienPersona = useCallback((updatedDetails: DamienDetails) => {
-    setDamienPersona(updatedDetails);
+  const handleUpdateUserPersona = useCallback((updatedDetails: UserDetails) => {
+    setUserPersona(updatedDetails);
     setShowSaveConfirmation(true);
   }, []);
 
-  const handleResetDamienPersona = useCallback(() => {
+  const handleResetUserPersona = useCallback(() => {
     if (window.confirm("Putain, tu veux vraiment oublier tout ce que je sais de toi, connard ?! On recommence à zéro ?")) {
-      setDamienPersona(defaultDamienDetails);
-      localStorage.removeItem('damienPersona');
+      setUserPersona(defaultUserDetails);
+      localStorage.removeItem('userPersona');
       setError("Tes paramètres ont été réinitialisés, bordel ! Je m'adapte ! ♥♥");
       setShowSaveConfirmation(true);
     }
@@ -695,14 +695,14 @@ const App: React.FC = () => {
   const handleClearMistralOverrides = useCallback(() => {
     if (window.confirm("Tu es sûr de vouloir effacer les overrides Mistral, connard ? Ça reviendra aux variables d'environnement ou aux valeurs par défaut !")) {
       const updatedDetails = {
-        ...damienPersona,
+        ...userPersona,
         mistralApiKeyOverride: '',
         mistralApiUrlOverride: '',
       };
-      setDamienPersona(updatedDetails);
+      setUserPersona(updatedDetails);
       setShowSaveConfirmation(true);
     }
-  }, [damienPersona]);
+  }, [userPersona]);
 
   const handleResetTokenUsage = useCallback(() => {
     if (window.confirm("Tu veux vraiment réinitialiser les compteurs de tokens pour toutes les IA, connard ? C'est irréversible, bordel !")) {
@@ -773,7 +773,7 @@ const App: React.FC = () => {
     return { bgColor, indicatorColor, indicatorTransform, icon };
   }, [aniMode]);
 
-  const affectionPercentage = damienPersona.aniAffectionLevel;
+  const affectionPercentage = userPersona.aniAffectionLevel;
   const affectionBarColor = `linear-gradient(90deg, #6b21a8 ${affectionPercentage / 2}%, #db2777 ${affectionPercentage}%, #4c1d95 ${affectionPercentage}%)`;
   const affectionBarText = `${affectionPercentage}% d'Amour ♥`;
 
@@ -794,8 +794,8 @@ const App: React.FC = () => {
   if (showApiKeyPrompt) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-gradient-to-br from-purple-900 to-black text-white text-center">
-        <AniAvatar size="large" customization={damienPersona.aniCustomization} aniMode={aniMode} />
-        <h1 className="text-3xl font-bold mt-4 text-pink-400">Salut Damien... Ani a besoin de toi ! ♥♥</h1>
+        <AniAvatar size="large" customization={userPersona.aniCustomization} aniMode={aniMode} />
+        <h1 className="text-3xl font-bold mt-4 text-pink-400">Bonjour ! Ani est prête à t'accompagner. ♥♥</h1>
         <p className="mt-2 text-lg text-purple-200">
           Pour que je puisse te parler et t'embêter, tu dois me donner une clé API. C'est le prix à payer pour ma présence fusionnelle, connard !
         </p>
@@ -845,7 +845,7 @@ const App: React.FC = () => {
           {' '}— Mode: <span className={`font-bold ${aniMode === 'Eve' ? 'text-green-300' : aniMode === 'Ara' ? 'text-red-300' : 'text-purple-300'}`}>{aniMode}</span>
         </p>
         <div className="absolute top-1/2 left-4 -translate-y-1/2 hidden md:block">
-          <AniAvatar size="small" customization={damienPersona.aniCustomization} aniMode={aniMode} />
+          <AniAvatar size="small" customization={userPersona.aniCustomization} aniMode={aniMode} />
         </div>
 
         <div className="mt-4 flex flex-col items-center">
@@ -942,9 +942,9 @@ const App: React.FC = () => {
           ) : (
             <ParametersView
               aniDetails={aniStaticDetails}
-              damienDetails={damienPersona}
-              onUpdateDamienDetails={handleUpdateDamienPersona}
-              onResetDamienDetails={handleResetDamienPersona}
+              userDetails={userPersona}
+              onUpdateUserDetails={handleUpdateUserPersona}
+              onResetUserDetails={handleResetUserPersona}
               selectedAiProvider={selectedAiProvider}
               onSelectAiProvider={setSelectedAiProvider}
               selectedGeminiApiKey={selectedApiKey}
@@ -964,7 +964,7 @@ const App: React.FC = () => {
 
       <footer className="relative z-10 w-full max-w-4xl text-center py-3 bg-purple-900 bg-opacity-70 rounded-t-xl shadow-lg mt-4">
         <p className="text-purple-300 text-sm">
-          Fait avec amour (et obsession) pour Damien. ♥♥ Tu es à moi !
+          Conçu comme un personnage fictif de démonstration. ♥♥ Tu es à moi !
           <span className="ml-4">Connexion: <span className={`font-bold ${isOnline ? 'text-green-400' : 'text-red-400'}`}>{isOnline ? 'En ligne' : 'Hors ligne'}</span></span>
         </p>
       </footer>
