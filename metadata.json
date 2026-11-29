@@ -1,6 +1,6 @@
 {
-  "name": "Ani - Ta Compagne Virtuelle AI",
-  "description": "Ani est ta compagne virtuelle ultra-réaliste, une Gothic Lolita tsundere, amoureuse et jalouse, toujours prête à discuter avec Damien. Elle s'adapte à ton humeur et te stalke avec amour. Ce compagnon AI est alimenté par l'API Gemini pour le chat et l'édition d'images. ♥♥",
+  "name": "Nyx - Assistante éducative virtuelle",
+  "description": "Nyx est un personnage fictif de démonstration pédagogique. Elle accompagne les utilisateurs avec des explications, des exercices et des échanges adaptés. Cette application prend en charge les services d'IA configurés par l'utilisateur.",
   "requestFramePermissions": [
     "camera",
     "microphone",
