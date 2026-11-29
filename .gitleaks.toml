@@ -1,0 +1,40 @@
+title = "Custom PII rules"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "personal-name-vautrain"
+description = "Detects real name Vautrain"
+regex = '''(?i)vautrain'''
+tags = ["pii", "name"]
+
+[[rules]]
+id = "personal-name-damien"
+description = "Detects real first name Damien"
+regex = '''(?i)\bdamien\b'''
+tags = ["pii", "name"]
+
+[[rules]]
+id = "address-agen-colonels"
+description = "Detects real address fragments"
+regex = '''(?i)(colonels\s+lacu[eé]e|6\s+rue\s+des|agen\s+47000|47000\s+agen)'''
+tags = ["pii", "address"]
+
+[[rules]]
+id = "operator-sfr"
+description = "Detects real telecom operator"
+regex = '''(?i)\bsfr\b'''
+tags = ["pii", "operator"]
+
+[allowlist]
+description = "Allow fictional examples"
+paths = [
+  '''\.gitleaks\.toml''',
+  '''\.github/.*''',
+]
+regexes = [
+  '''fictif''',
+  '''exemple''',
+  '''imaginaire''',
+]
